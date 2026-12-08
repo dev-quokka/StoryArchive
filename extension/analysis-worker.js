@@ -24,9 +24,9 @@ async function fetchAnalysis(endpoint, options, timeout, remote) {
   return data;
 }
 
-async function analyzeDirect(input, evaluation, allowOpenAI) {
+async function analyzeDirect(input, room, allowOpenAI) {
   const { analysisServer } = await chrome.storage.local.get("analysisServer");
-  const remote = evaluation || analysisServer === "render";
+  const remote = room.evaluation === true || analysisServer !== "local";
   const endpoint = remote ? renderEndpoint : localEndpoint;
   const headers = { "X-StoryArchive": "direct" };
   if (remote) {
@@ -38,7 +38,9 @@ async function analyzeDirect(input, evaluation, allowOpenAI) {
   }
   const catalog = await fetchAnalysis(endpoint, { headers }, 5000, remote);
   if (remote && catalog.mode === "openai") {
-    if (!evaluation) throw new Error("이 페이지에서는 Render Mock 모드만 지원합니다. 실제 AI는 확장 평가 페이지에서 이용해 주세요.");
+    if (!room.evaluation && room.source !== "https://zeta-ai.io") {
+      throw new Error("이 페이지에서는 Render Mock 모드만 지원합니다. 실제 AI는 지원되는 제타 대화방이나 확장 평가 페이지에서 이용해 주세요.");
+    }
     if (allowOpenAI !== true) throw new Error("OpenAI 전송 안내를 확인하고 동의한 뒤 다시 눌러 주세요.");
   }
   if (!["mock", "openai"].includes(catalog.mode)) throw new Error("분석 서버 모드를 확인할 수 없습니다.");
@@ -58,7 +60,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
     return true;
   }
   if (message?.type !== "story-archive:direct-analysis") return;
-  void analyzeDirect(message.input, room.evaluation === true, message.allowOpenAI).then(
+  void analyzeDirect(message.input, room, message.allowOpenAI).then(
     (data) => reply({ data }),
     (error) => reply({ error: error.name === "TimeoutError" ? "분석 요청 시간이 초과되었습니다." : error.message })
   );

@@ -13,6 +13,7 @@ const StoryDirectAnalysis = (() => {
     const notice = document.createElement("p");
     notice.textContent = "가상 스토리와 도감 정보를 선택한 분석 서버로 보냅니다. 실제 AI 모드에서는 OpenAI로 전송됩니다. 개인정보는 제외해 주세요.";
     let allowOpenAI = false;
+    const canConsent = session.evaluation === true || session.source === "https://zeta-ai.io";
     const consent = document.createElement("input");
     consent.type = "checkbox";
     const consentLabel = document.createElement("label");
@@ -40,8 +41,8 @@ const StoryDirectAnalysis = (() => {
       if (session.active()) status.textContent = "확장 프로그램의 옵션 메뉴에서 분석 설정을 열어 주세요.";
     }, { signal: session.signal });
     details.append(summary, label, notice);
-    if (session.evaluation) {
-      notice.textContent = "평가 페이지는 Render 분석 서버를 사용합니다. 실제 AI 모드에서는 직접 입력한 가상 스토리와 분석에 필요한 평가용 도감 정보가 OpenAI로 전송됩니다. 개인정보는 제외해 주세요.";
+    if (canConsent) {
+      notice.textContent = "Render 실제 AI 모드에서는 직접 입력한 가상 스토리와 이 방 도감의 인물·장소 이름 및 위치 정보가 OpenAI로 전송됩니다. 입력과 도감에는 개인정보를 제외해 주세요.";
       details.append(consentLabel);
     }
     details.append(button, settings, status);
@@ -74,7 +75,7 @@ const StoryDirectAnalysis = (() => {
             if (!session.active()) throw new Error("분석할 대화방이 변경되었습니다.");
             const reply = await chrome.runtime.sendMessage({
               type: "story-archive:direct-analysis", input: payload,
-              allowOpenAI: session.evaluation === true && allowOpenAI
+              allowOpenAI: canConsent && allowOpenAI
             });
             if (!reply?.data) throw new Error(reply?.error || "분석 서버의 응답을 받지 못했습니다.");
             return reply.data;

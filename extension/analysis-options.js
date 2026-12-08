@@ -10,7 +10,7 @@ async function initialize() {
     chrome.storage.local.get("analysisServer"), chrome.storage.session.get("analysisAccessCode")
   ]);
   let hasCode = Boolean(analysisAccessCode);
-  server.value = analysisServer === "render" ? "render" : "local";
+  server.value = analysisServer === "local" ? "local" : "render";
   status.textContent = hasCode ? "이 세션에 평가용 접근 코드가 저장되어 있습니다." : "";
 
   async function change(action) {
