@@ -9,15 +9,19 @@ function send(response, status, body) {
   }).end(JSON.stringify(body));
 }
 
-async function analysisRoute(request, response) {
-  const settings = config(process.env);
+async function analysisRoute(request, response, { deployment, analyzeInput = analyze } = {}) {
+  const settings = deployment?.settings ?? config(process.env);
+  const hash = deployment?.authenticate(request.headers.authorization);
+  if (deployment && !hash) return send(response, 401, { error: "접근 코드가 유효하지 않거나 만료되었습니다." });
   if (request.method === "GET") {
+    if (deployment) return send(response, 200, { mode: settings.mode });
     const cases = [...fixtures].map(([id, { label, input }]) => ({ id, label, input }));
     return send(response, 200, { mode: settings.mode, cases });
   }
   if (request.method !== "POST") return send(response, 405, { error: "지원하지 않는 요청입니다." });
   const origin = request.headers.origin ?? "";
-  const direct = request.headers["x-storyarchive"] === "direct" && /^chrome-extension:\/\/[a-p]{32}$/.test(origin);
+  const direct = Boolean(deployment) ||
+    (request.headers["x-storyarchive"] === "direct" && /^chrome-extension:\/\/[a-p]{32}$/.test(origin));
   if ((!direct && origin !== "http://127.0.0.1:8000") ||
       request.headers["content-type"] !== "application/json") {
     return send(response, 403, { error: "로컬 대화방의 JSON 요청만 허용합니다." });
@@ -56,8 +60,17 @@ async function analysisRoute(request, response) {
   if (settings.mode === "openai" && !settings.model) {
     return send(response, 503, { ...metadata(), error: "서버에 OPENAI_MODEL을 설정해 주세요." });
   }
+  const reservation = deployment?.reserve(hash);
+  if (typeof reservation === "number") {
+    const errors = {
+      401: "접근 코드가 유효하지 않거나 만료되었습니다.",
+      429: "분석 횟수 한도에 도달했거나 다른 분석이 진행 중입니다.",
+      503: "사용량을 확인할 수 없어 분석을 중단했습니다."
+    };
+    return send(response, reservation, { error: errors[reservation] });
+  }
   try {
-    const output = await analyze(fixture, settings);
+    const output = await analyzeInput(fixture, settings);
     return send(response, 200, { ...metadata(), ...output });
   } catch (error) {
     if (error.name === "TimeoutError" || error.name === "AbortError") {
@@ -65,6 +78,8 @@ async function analysisRoute(request, response) {
     }
     // Provider errors may include response text. Keep those details server-side and out of logs.
     return send(response, 502, { ...metadata(), error: "분석 서비스 요청 또는 응답 검증에 실패했습니다." });
+  } finally {
+    reservation?.();
   }
 }
 

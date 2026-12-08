@@ -4,13 +4,14 @@ const StoryDirectAnalysis = (() => {
     const summary = document.createElement("summary");
     summary.textContent = "스토리 분석";
     const label = document.createElement("label");
-    label.textContent = "직접 작성한 스토리";
+    label.textContent = "분석할 스토리";
     const input = document.createElement("textarea");
+    input.placeholder = "분석할 가상 스토리를 붙여넣고 도감 업데이트를 눌러 주세요.";
     input.maxLength = 2000;
     input.rows = 3;
     label.append(input);
     const notice = document.createElement("p");
-    notice.textContent = "비민감한 내용을 입력해 주세요. 실제 AI 모드에서는 입력과 도감의 이름·위치 정보를 OpenAI에 보냅니다.";
+    notice.textContent = "입력 내용을 OpenAI로 전송하여 인물·장소·위치 정보를 도감에 반영합니다. 개인정보는 제외해 주세요.";
     const button = document.createElement("button");
     button.type = "button";
     button.id = "analyze-room";

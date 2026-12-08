@@ -42,6 +42,32 @@
 
 ## 검증과 제출
 
+### Render 평가 데모
+
+로컬은 계속 `node server.js`로 실행합니다. Render에서는 로그인이나 확장 설치 없이 서비스의 HTTPS 주소에서 평가 코드와 비민감 가상 스토리를 입력할 수 있습니다. 데모의 도감과 타임라인은 탭 메모리에 있어 새로고침하면 초기화됩니다.
+
+| 설정 | 값 |
+| --- | --- |
+| 서비스 | GitHub의 `render-deployment` 브랜치를 연결한 Node Web Service, Starter 1개 |
+| Node 버전 | Node 22 최신 패치. `node:sqlite`를 플래그 없이 사용하는 데 Node 22.13 이상 필요 |
+| 빌드 / 시작 | `node --test "analysis/**/*.test.{js,cjs,mjs}"` / `node server.js` |
+| 상태 확인 | `/healthz` |
+| 영구 디스크 | `/var/data`에 마운트하고 `STORY_USAGE_DB=/var/data/storyarchive.sqlite` 지정 |
+
+`STORY_DEPLOYMENT=render`, `STORY_AI_MODE=mock`으로 먼저 설치를 확인합니다. 실제 AI 모드를 사용하려면 `STORY_AI_MODE=openai`, `OPENAI_API_KEY`, `OPENAI_MODEL`을 Render 서버 환경변수에 설정합니다. Render의 `PORT`를 사용해 서버가 바인딩됩니다.
+
+평가자별로 개인 로컬 터미널에서 `node analysis/deployment.js 7`을 실행합니다. 출력된 `accessCode`만 평가자에게 비공개로 전달하고, 각 `serverEntry`의 해시와 UTC 만료 시각을 하나의 JSON 객체로 합쳐 Render의 `STORY_ACCESS_CODES`에 등록합니다. 예를 들어 여러 평가자는 JSON 객체의 여러 속성으로 등록합니다. 코드를 폐기하려면 해당 해시를 환경변수에서 제거한 뒤 재배포합니다. 이미 승인되어 진행 중인 요청은 완료될 수 있습니다. 코드와 키를 저장소, URL, CI 출력에 넣지 않습니다.
+
+기본 한도는 코드당 10회, SQLite 파일 전체 합계 50회, 서버 프로세스의 동시 분석 1건입니다. 각각 `STORY_PER_CODE_LIMIT`, `STORY_TOTAL_LIMIT`, `STORY_CONCURRENT_LIMIT`로 조정합니다. 호출 직전에 차감하고 모델 오류나 타임아웃에서도 되돌리지 않습니다. Mock 호출도 같은 카운터를 사용하므로 모의 검증과 평가 기록을 구분할 때는 각 용도에 별도 파일 경로를 지정합니다. 서버는 평가 코드 원문과 분석 본문을 로그에 출력하거나 SQLite에 보관하지 않습니다. 호스팅 플랫폼과 API 공급자의 메타데이터 및 보관 정책은 별도로 적용됩니다.
+
+Mock 데모는 아래처럼 명시적인 항목을 인식합니다.
+
+```text
+인물: 미루 | 여행자
+장소: 등대 | 바닷가의 등대
+위치: 미루 | 등대
+```
+
 ```powershell
 node --test "analysis/**/*.test.{js,cjs,mjs}"
 ```

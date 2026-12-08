@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StoryArchive 평가 데모</title>
+  <script defer src="/room-edits.js"></script>
+  <script defer src="/room-positions.js"></script>
+  <script defer src="/room-timeline.js"></script>
+  <script defer src="/room-archive.js"></script>
+  <script defer src="/timeline-view.js"></script>
+  <script defer src="/evaluation.js"></script>
+</head>
+<body>
+  <main>
+    <h1>StoryArchive 평가 데모</h1>
+    <p>개인정보가 없는 가상 스토리를 직접 작성해 주세요. 실제 AI 모드에서는 입력과 분석에 필요한 도감 정보가 OpenAI로 전송됩니다.</p>
+    <form id="evaluation" autocomplete="off">
+      <p><label>평가용 접근 코드 <input id="code" type="password" required maxlength="32" autocomplete="off"></label></p>
+      <p><label for="story">분석할 가상 스토리</label><br>
+        <textarea id="story" required maxlength="2000" rows="7" cols="48"></textarea></p>
+      <button type="submit">도감 업데이트</button>
+    </form>
+    <p id="status" role="status"></p>
+    <h2>인물과 마지막 확인 위치</h2><ul id="characters"></ul>
+    <h2>장소</h2><ul id="locations"></ul>
+    <h2>타임라인</h2><ul id="timeline"></ul>
+  </main>
+</body>
+</html>
