@@ -62,7 +62,7 @@
 | 상태 확인 | `/healthz` |
 | 영구 디스크 | `/var/data`에 마운트하고 `STORY_USAGE_DB=/var/data/storyarchive.sqlite` 지정 |
 
-`STORY_DEPLOYMENT=render`, `STORY_AI_MODE=mock`으로 먼저 설치를 확인합니다. 실제 AI 모드를 사용하려면 `STORY_AI_MODE=openai`, `OPENAI_API_KEY`, `OPENAI_MODEL`을 Render 서버 환경변수에 설정합니다. Render의 `PORT`를 사용해 서버가 바인딩됩니다.
+`STORY_DEPLOYMENT=render`, `STORY_AI_MODE=mock`으로 먼저 설치를 확인합니다. 실제 AI 모드를 사용하려면 `STORY_AI_MODE=openai`, `OPENAI_API_KEY`, `OPENAI_MODEL`을 Render 서버 환경변수에 설정합니다. Render의 `PORT`를 사용해 서버가 바인딩됩니다. 독립 데모에서 실제 AI 분석을 요청하려면 OpenAI 전송에 동의해야 합니다. Mock 분석에는 동의가 필요하지 않습니다.
 
 평가자별로 개인 로컬 터미널에서 `node analysis/deployment.js 7`을 실행합니다. 출력된 `accessCode`만 평가자에게 비공개로 전달하고, 각 `serverEntry`의 해시와 UTC 만료 시각을 하나의 JSON 객체로 합쳐 Render의 `STORY_ACCESS_CODES`에 등록합니다. 예를 들어 여러 평가자는 JSON 객체의 여러 속성으로 등록합니다. 코드를 폐기하려면 해당 해시를 환경변수에서 제거한 뒤 재배포합니다. 이미 승인되어 진행 중인 요청은 완료될 수 있습니다. 코드와 키를 저장소, URL, CI 출력에 넣지 않습니다.
 

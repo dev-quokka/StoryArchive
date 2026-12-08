@@ -10,6 +10,7 @@
   const form = document.querySelector("#evaluation");
   const code = document.querySelector("#code");
   const story = document.querySelector("#story");
+  const allowOpenAI = document.querySelector("#allow-openai");
   const status = document.querySelector("#status");
   const submit = form.querySelector("button");
 
@@ -28,6 +29,7 @@
     submit.disabled = true;
     story.readOnly = true;
     code.readOnly = true;
+    allowOpenAI.disabled = true;
     status.textContent = "분석 중";
     try {
       const authorization = "Bearer " + code.value.trim();
@@ -35,11 +37,17 @@
         const response = await fetch("/api/story-analysis", {
           ...options, headers: { Authorization: authorization, ...options?.headers }
         });
-        const data = await response.json();
-        if (!response.ok) throw new Error(data.error);
+        const data = await response.json().catch(() => null);
+        if (!response.ok) throw new Error(data?.error || "분석 서버 요청에 실패했습니다.");
+        if (!data) throw new Error("분석 서버 응답을 읽을 수 없습니다.");
         return data;
       }
       const { mode } = await request();
+      if (!["mock", "openai"].includes(mode)) throw new Error("분석 서버 모드를 확인할 수 없습니다.");
+      if (mode === "openai" && !allowOpenAI.checked) {
+        status.textContent = "실제 AI 모드입니다. OpenAI 전송 안내를 확인하고 동의한 뒤 다시 눌러 주세요.";
+        return;
+      }
       const result = await StoryRoomArchive.runDirect({
         roomId, contentId: roomId, text: story.value, id: crypto.randomUUID(), storage, locks: navigator.locks,
         request: (input) => request({
@@ -67,6 +75,7 @@
       submit.disabled = false;
       story.readOnly = false;
       code.readOnly = false;
+      allowOpenAI.disabled = false;
     }
   });
 })();

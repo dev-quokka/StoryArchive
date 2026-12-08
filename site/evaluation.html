@@ -19,6 +19,9 @@
       <p><label>평가용 접근 코드 <input id="code" type="password" required maxlength="32" autocomplete="off"></label></p>
       <p><label for="story">분석할 가상 스토리</label><br>
         <textarea id="story" required maxlength="2000" rows="7" cols="48"></textarea></p>
+      <p><label><input id="allow-openai" type="checkbox">
+        실제 AI 모드에서 가상 스토리와 도감 정보를 OpenAI로 전송하는 데 동의합니다.
+      </label></p>
       <button type="submit">도감 업데이트</button>
     </form>
     <p id="status" role="status"></p>
