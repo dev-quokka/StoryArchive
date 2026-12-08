@@ -263,6 +263,12 @@ button.story-archive-toggle:focus-visible {
   font-size: 12px;
 }
 
+.story-selection-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 #story-archive-panel #analyze-room {
   margin-top: 2px;
   color: #1c132a;
