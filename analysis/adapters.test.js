@@ -48,6 +48,26 @@ test("final archive identifies rooms by URL only with a fixed namespace", () => 
   assert.equal(identify(origin + "/index.html?roomId=" + roomId), undefined);
 });
 
+test("the exact evaluation page uses storage isolated from local and zeta rooms", () => {
+  const { identify, supports } = require("../extension/archive-room");
+  const url = "https://storyarchive.onrender.com/extension-demo";
+  const page = identify(url);
+  assert.equal(supports(url), true);
+  assert.equal(page.evaluation, true);
+  assert.deepEqual(identify(url + "?source=test#story"), page);
+  for (const other of ["https://storyarchive.onrender.com/", url + "/other", url + "-copy",
+    "https://another.example/extension-demo"]) {
+    assert.equal(supports(other), false);
+    assert.equal(identify(other), undefined);
+  }
+  const ids = [
+    page,
+    identify(origin + "/room.html?roomId=" + roomId),
+    identify("https://zeta-ai.io/ko/rooms/" + roomId)
+  ].map(adapters.storageRoomId);
+  assert.equal(new Set(ids).size, 3);
+});
+
 test("room namespaces preserve local UUIDs and encode tuple boundaries without colons", () => {
   assert.equal(adapters.storageRoomId(localPage), roomId);
   assert.notEqual(adapters.storageRoomId(localPage), adapters.storageRoomId(stubPage));

@@ -24,9 +24,9 @@ async function fetchAnalysis(endpoint, options, timeout, remote) {
   return data;
 }
 
-async function analyzeDirect(input) {
+async function analyzeDirect(input, evaluation, allowOpenAI) {
   const { analysisServer } = await chrome.storage.local.get("analysisServer");
-  const remote = analysisServer === "render";
+  const remote = evaluation || analysisServer === "render";
   const endpoint = remote ? renderEndpoint : localEndpoint;
   const headers = { "X-StoryArchive": "direct" };
   if (remote) {
@@ -37,8 +37,9 @@ async function analyzeDirect(input) {
     headers.Authorization = "Bearer " + analysisAccessCode;
   }
   const catalog = await fetchAnalysis(endpoint, { headers }, 5000, remote);
-  if (remote && catalog.mode !== "mock") {
-    throw new Error("평가용 확장은 Render Mock 모드만 지원합니다.");
+  if (remote && catalog.mode === "openai") {
+    if (!evaluation) throw new Error("이 페이지에서는 Render Mock 모드만 지원합니다. 실제 AI는 확장 평가 페이지에서 이용해 주세요.");
+    if (allowOpenAI !== true) throw new Error("OpenAI 전송 안내를 확인하고 동의한 뒤 다시 눌러 주세요.");
   }
   if (!["mock", "openai"].includes(catalog.mode)) throw new Error("분석 서버 모드를 확인할 수 없습니다.");
   return fetchAnalysis(endpoint, {
@@ -49,14 +50,15 @@ async function analyzeDirect(input) {
 }
 
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
-  if (sender.id !== chrome.runtime.id || sender.frameId !== 0 ||
-      !sender.url || !StoryArchiveRoom.identify(sender.url)) return;
+  if (sender.id !== chrome.runtime.id || sender.frameId !== 0 || !sender.url) return;
+  const room = StoryArchiveRoom.identify(sender.url);
+  if (!room) return;
   if (message?.type === "story-archive:analysis-options") {
     void chrome.runtime.openOptionsPage().then(() => reply({ ok: true }), () => reply({ ok: false }));
     return true;
   }
   if (message?.type !== "story-archive:direct-analysis") return;
-  void analyzeDirect(message.input).then(
+  void analyzeDirect(message.input, room.evaluation === true, message.allowOpenAI).then(
     (data) => reply({ data }),
     (error) => reply({ error: error.name === "TimeoutError" ? "분석 요청 시간이 초과되었습니다." : error.message })
   );

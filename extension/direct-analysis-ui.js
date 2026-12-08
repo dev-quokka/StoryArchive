@@ -12,6 +12,14 @@ const StoryDirectAnalysis = (() => {
     label.append(input);
     const notice = document.createElement("p");
     notice.textContent = "가상 스토리와 도감 정보를 선택한 분석 서버로 보냅니다. 실제 AI 모드에서는 OpenAI로 전송됩니다. 개인정보는 제외해 주세요.";
+    let allowOpenAI = false;
+    const consent = document.createElement("input");
+    consent.type = "checkbox";
+    const consentLabel = document.createElement("label");
+    consentLabel.append(consent, " 실제 AI 모드에서 가상 스토리와 도감 정보를 OpenAI로 전송하는 데 동의합니다.");
+    consent.addEventListener("click", (event) => {
+      if (event.isTrusted && session.active()) allowOpenAI = consent.checked;
+    }, { signal: session.signal });
     const button = document.createElement("button");
     button.type = "button";
     button.id = "analyze-room";
@@ -31,7 +39,12 @@ const StoryDirectAnalysis = (() => {
       }
       if (session.active()) status.textContent = "확장 프로그램의 옵션 메뉴에서 분석 설정을 열어 주세요.";
     }, { signal: session.signal });
-    details.append(summary, label, notice, button, settings, status);
+    details.append(summary, label, notice);
+    if (session.evaluation) {
+      notice.textContent = "평가 페이지는 Render 분석 서버를 사용합니다. 실제 AI 모드에서는 직접 입력한 가상 스토리와 분석에 필요한 평가용 도감 정보가 OpenAI로 전송됩니다. 개인정보는 제외해 주세요.";
+      details.append(consentLabel);
+    }
+    details.append(button, settings, status);
     root.append(details);
     root.hidden = false;
 
@@ -51,6 +64,7 @@ const StoryDirectAnalysis = (() => {
       }
       if (submission?.text !== text) submission = { text, id: crypto.randomUUID() };
       busy = button.disabled = input.readOnly = true;
+      consent.disabled = true;
       status.textContent = "분석 중";
       try {
         const outcome = await StoryRoomArchive.runDirect({
@@ -58,7 +72,10 @@ const StoryDirectAnalysis = (() => {
           storage: chrome.storage.local, locks: navigator.locks,
           async request(payload) {
             if (!session.active()) throw new Error("분석할 대화방이 변경되었습니다.");
-            const reply = await chrome.runtime.sendMessage({ type: "story-archive:direct-analysis", input: payload });
+            const reply = await chrome.runtime.sendMessage({
+              type: "story-archive:direct-analysis", input: payload,
+              allowOpenAI: session.evaluation === true && allowOpenAI
+            });
             if (!reply?.data) throw new Error(reply?.error || "분석 서버의 응답을 받지 못했습니다.");
             return reply.data;
           }
@@ -77,6 +94,7 @@ const StoryDirectAnalysis = (() => {
         if (session.active()) status.textContent = "분석 실패 · " + error.message;
       } finally {
         busy = button.disabled = input.readOnly = false;
+        consent.disabled = false;
       }
     }, { signal: session.signal });
   }

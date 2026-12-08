@@ -139,7 +139,7 @@ button.story-archive-toggle:focus-visible {
   background: #18161e;
 }
 
-#story-archive-panel input,
+#story-archive-panel input:not([type="checkbox"]),
 #story-archive-panel textarea,
 #story-archive-panel .story-archive-editor select {
   width: 100%;

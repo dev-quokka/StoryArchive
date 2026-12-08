@@ -19,6 +19,7 @@ const siteFiles = new Map([
 
 const demoFiles = new Map([
   ["/", ["site/evaluation.html", "text/html; charset=utf-8"]],
+  ["/extension-demo", ["site/extension-demo.html", "text/html; charset=utf-8"]],
   ["/evaluation.js", ["site/evaluation.js", "text/javascript; charset=utf-8"]],
   ...["room-edits", "room-positions", "room-timeline", "room-archive", "timeline-view"].map((name) =>
     ["/" + name + ".js", ["extension/" + name + ".js", "text/javascript; charset=utf-8"]])

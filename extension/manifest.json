@@ -12,7 +12,8 @@
       "matches": [
         "http://127.0.0.1:8000/index.html*",
         "http://127.0.0.1:8000/room.html*",
-        "https://zeta-ai.io/*"
+        "https://zeta-ai.io/*",
+        "https://storyarchive.onrender.com/extension-demo"
       ],
       "js": ["adapters.js", "archive-room.js", "room-session.js", "room-edits.js", "room-initial.js", "room-positions.js", "room-timeline.js", "room-archive.js", "archive-view.js", "timeline-view.js", "archive-editor.js", "direct-analysis-ui.js", "content.js"],
       "css": ["archive.css"],

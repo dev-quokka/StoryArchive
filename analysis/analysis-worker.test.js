@@ -3,15 +3,18 @@ const { readFileSync } = require("node:fs");
 const { randomBytes } = require("node:crypto");
 const { test } = require("node:test");
 const { runInNewContext } = require("node:vm");
+const StoryArchiveRoom = require("../extension/archive-room");
 
 const script = readFileSync(require.resolve("../extension/analysis-worker"), "utf8");
-const validSender = { id: "test-extension", frameId: 0, url: "http://127.0.0.1:8000/room.html" };
+const validSender = { id: "test-extension", frameId: 0,
+  url: "http://127.0.0.1:8000/room.html?roomId=00000000-0000-4000-8000-000000000001" };
+const evaluationSender = { ...validSender, url: "https://storyarchive.onrender.com/extension-demo" };
 
 function worker({ mode, code, responses = [] } = {}) {
   let listener;
   const requests = [];
   runInNewContext(script, {
-    importScripts() {}, StoryArchiveRoom: { identify: () => true }, AbortSignal,
+    importScripts() {}, StoryArchiveRoom, AbortSignal,
     chrome: {
       storage: {
         local: { async get() { return { analysisServer: mode }; } },
@@ -28,9 +31,9 @@ function worker({ mode, code, responses = [] } = {}) {
   });
   return {
     requests,
-    send(input, sender = validSender) {
+    send(input, sender = validSender, allowOpenAI) {
       return new Promise((resolve) => {
-        if (!listener({ type: "story-archive:direct-analysis", input }, sender, resolve)) resolve();
+        if (!listener({ type: "story-archive:direct-analysis", input, allowOpenAI }, sender, resolve)) resolve();
       });
     }
   };
@@ -80,4 +83,25 @@ test("Render refuses OpenAI mode and reports auth, quota, and connection failure
     assert.match((await service.send({})).error, expected);
     assert.equal(service.requests.length, count);
   }
+});
+
+test("the evaluation page uses Render and posts fictional input after explicit consent", async () => {
+  const service = worker({ mode: "local", code: issueCode(),
+    responses: [{ body: { mode: "openai" } }, { body: { mode: "openai" } }, { body: { result: {} } }] });
+  const input = { messages: [{ text: "가상 여행자 미루는 등대에 도착했다." }] };
+  assert.match((await service.send(input, evaluationSender, false)).error, /동의/);
+  assert.equal(service.requests.length, 1);
+  assert.ok((await service.send(input, evaluationSender, true)).data);
+  assert.equal(service.requests.length, 3);
+  assert.equal(service.requests[2].url, "https://storyarchive.onrender.com/api/story-analysis");
+  assert.deepEqual(JSON.parse(service.requests[2].body), { mode: "openai", input });
+});
+
+test("consent cannot enable Render OpenAI from a zeta room or a near-match URL", async () => {
+  const service = worker({ mode: "render", code: issueCode(), responses: [{ body: { mode: "openai" } }] });
+  const zeta = { ...validSender, url: "https://zeta-ai.io/ko/rooms/00000000-0000-4000-8000-000000000001" };
+  assert.match((await service.send({}, zeta, true)).error, /Mock 모드만/);
+  assert.equal(await service.send({}, { ...evaluationSender, url: evaluationSender.url + "-copy" }, true), undefined);
+  assert.equal(await service.send({}, { ...evaluationSender, frameId: 1 }, true), undefined);
+  assert.equal(service.requests.length, 1);
 });
