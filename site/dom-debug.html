@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DOM 변화 기록 · 로컬 개발 도구</title>
+  <link rel="stylesheet" href="/site.css">
+  <script src="/dom-debug.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>DOM 변화 기록</h1>
+    <p>아래 로컬 테스트 화면에 가상 메시지만 사용하세요. 로그에는 구조와 상태 신호만 표시합니다.</p>
+    <label>환경
+      <select id="debug-environment">
+        <option value="local">Local</option>
+        <option value="synthetic">Synthetic</option>
+      </select>
+    </label>
+    <button type="button" id="debug-start" disabled>기록 시작</button>
+    <button type="button" id="debug-stop" disabled>기록 종료</button>
+    <button type="button" id="debug-copy" disabled>로그 복사</button>
+    <button type="button" id="debug-example" hidden disabled>가상 DOM 변화 실행</button>
+    <p id="debug-status" role="status"></p>
+    <label for="debug-log">기록 결과</label>
+    <textarea id="debug-log" rows="14" readonly style="box-sizing:border-box;width:100%"></textarea>
+    <iframe id="debug-frame" title="로컬 가상 테스트 화면" style="box-sizing:border-box;width:100%;height:34rem"></iframe>
+  </main>
+</body>
+</html>

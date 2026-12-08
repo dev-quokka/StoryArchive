@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>달빛 등대 | Story Archive PoC</title>
+  <link rel="stylesheet" href="/site.css">
+  <script src="/site.js" defer></script>
+  <script src="/chat.js" defer></script>
+  <script src="/room-fixture.js" defer></script>
+</head>
+<body class="fixture-room">
+  <main id="chat-surface">
+    <header class="chat-header">
+      <h1>달빛 등대</h1>
+      <div class="chat-tools">
+        <details class="chat-dropdown">
+          <summary>이야기 모델 <span aria-hidden="true">⌄</span></summary>
+          <p>이야기 모델 · 로컬 테스트</p>
+        </details>
+        <div id="archive-controls"></div>
+        <details class="chat-dropdown">
+          <summary aria-label="대화방 메뉴" title="대화방 메뉴">•••</summary>
+          <a href="/index.html">스토리 소개로 돌아가기</a>
+        </details>
+      </div>
+    </header>
+    <ol id="chat-messages" tabindex="-1" aria-label="대화 메시지" aria-live="polite"></ol>
+    <form id="chat-form">
+      <input id="chat-input" type="text" aria-label="메시지" placeholder="이야기를 이어가세요" maxlength="2000" required>
+      <button type="submit">전송</button>
+    </form>
+    <p id="chat-status" role="status"></p>
+  </main>
+  <details class="fixture-diagnostics">
+    <summary>로컬 검증 도구</summary>
+    <nav aria-label="로컬 방 전환 테스트">
+      <button type="button" id="fixture-next-room">같은 문서에서 새 방</button>
+      <button type="button" id="fixture-first-room">처음 방으로</button>
+      <button type="button" id="fixture-leave-room">같은 문서에서 방 나가기</button>
+      <button type="button" id="fixture-replace-list">메시지 목록 교체</button>
+      <button type="button" id="fixture-hide-first">첫 완료 메시지 화면 숨김/복원</button>
+      <button type="button" data-fixture-initial-count="2">초기 인물 2명 제공</button>
+      <button type="button" data-fixture-initial-count="0">초기 인물 없음 제공</button>
+    </nav>
+    <dl class="fixture-identifiers">
+      <dt>콘텐츠 ID</dt>
+      <dd id="content-id"></dd>
+      <dt>대화방 ID</dt>
+      <dd id="room-id"></dd>
+    </dl>
+    <p class="fixture-actions">
+      <button type="button" id="mock-reply">서윤 응답 추가</button>
+      <button type="button" id="mock-stream">스트리밍 응답 추가</button>
+      <button type="button" id="mock-cancel-stream" disabled>스트리밍 취소</button>
+      <button type="button" id="mock-duplicate" disabled>마지막 메시지 재삽입</button>
+    </p>
+    <div id="message-test"></div>
+    <section id="analysis-test" aria-labelledby="analysis-title">
+      <h2 id="analysis-title">AI 이야기 분석 테스트</h2>
+      <label for="analysis-case">가상 이야기 사례</label>
+      <select id="analysis-case"></select>
+      <button type="button" id="analyze-story" disabled>AI 분석 테스트</button>
+      <pre id="analysis-input"></pre>
+      <p id="analysis-status" role="status">확장에서 분석 사례를 불러옵니다.</p>
+      <pre id="analysis-output"></pre>
+    </section>
+  </details>
+</body>
+</html>

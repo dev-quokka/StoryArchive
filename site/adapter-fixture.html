@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>합성 Adapter 검증 · Story Archive</title>
+  <link rel="stylesheet" href="/site.css">
+  <script src="/adapter-fixture.js" defer></script>
+</head>
+<body class="fixture-room">
+  <main id="synthetic-app"></main>
+  <div id="synthetic-archive-root"></div>
+
+  <template id="synthetic-intro">
+    <article data-fixture-screen="intro" data-fixture-story="cloud-library">
+      <h1>구름 도서관</h1>
+      <p>이동하는 도서관을 따라 기록을 수집하는 가상의 이야기입니다.</p>
+      <section data-fixture-cast="pending" aria-label="소개 페이지 초기 등장인물" hidden>
+        <ul></ul>
+      </section>
+      <nav aria-label="합성 화면 선택">
+        <a href="/adapter-fixture.html?fromRoom=true#intro-target">Target 소개 연결 검증</a>
+        <a href="/adapter-fixture.html#room?story=cloud-library&amp;thread=delta&amp;tools=pending&amp;ui=target"
+           data-fixture-target-room hidden>소개 인물과 함께 대화방 D 열기</a>
+        <a href="#room?story=cloud-library&amp;thread=alpha">대화방 A · 지연 인물</a>
+        <a href="#room?story=cloud-library&amp;thread=beta">대화방 B · 확인된 빈 목록</a>
+        <a href="#room?story=cloud-library&amp;thread=gamma&amp;ids=pending">대화방 C · 식별자 지연</a>
+        <a href="#room?story=cloud-library&amp;thread=delta&amp;tools=pending">대화방 D · 삽입 지점 검증</a>
+        <a href="#other">기타 화면</a>
+      </nav>
+    </article>
+  </template>
+
+  <template id="synthetic-room">
+    <article data-fixture-screen="room">
+      <header>
+        <h1></h1>
+        <div class="chat-tools" data-fixture-tools>
+          <div>
+            <button type="button" data-testid="chat-header-model" aria-label="Select AI model">모델 선택</button>
+          </div>
+          <button type="button" aria-label="Open chat menu">대화 메뉴</button>
+        </div>
+      </header>
+      <nav aria-label="합성 대화방 전환">
+        <a href="#room?story=cloud-library&amp;thread=alpha">대화방 A</a>
+        <a href="#room?story=cloud-library&amp;thread=beta">대화방 B</a>
+        <a href="#intro">소개</a>
+        <a href="#other">기타 화면</a>
+      </nav>
+      <p data-fixture-header-status role="status"></p>
+      <p data-fixture-status role="status"></p>
+      <button type="button" data-fixture-replace-tools hidden>삽입 지점 제공</button>
+      <button type="button" data-reveal-ids hidden>식별자 제공</button>
+      <button type="button" data-reveal-cast>초기 인물 제공</button>
+      <section data-fixture-cast="pending" aria-label="초기 등장인물">
+        <ul></ul>
+      </section>
+      <section data-fixture-chat hidden aria-label="가상 메시지 검증">
+        <form>
+          <label>가상 메시지 <input required maxlength="2000"></label>
+          <button type="submit">전송</button>
+        </form>
+        <button type="button" data-fixture-stream>가상 응답 시작</button>
+        <button type="button" data-fixture-cancel disabled>응답 취소</button>
+        <button type="button" data-fixture-history>이전 메시지 표시</button>
+        <button type="button" data-fixture-repeat>마지막 메시지 다시 표시</button>
+        <ol data-fixture-message-list tabindex="-1" aria-label="가상 대화 메시지"></ol>
+      </section>
+    </article>
+  </template>
+
+  <template id="synthetic-other">
+    <article data-fixture-screen="other">
+      <h1>기타 화면</h1>
+      <a href="#intro">소개로 돌아가기</a>
+    </article>
+  </template>
+</body>
+</html>

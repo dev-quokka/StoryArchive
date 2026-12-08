@@ -1,0 +1,271 @@
+body {
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+main {
+  max-width: 44rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+button {
+  padding: 0.4rem 0.8rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+dd {
+  margin: 0 0 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+#chat-messages li,
+#message-test li,
+#analysis-test pre {
+  overflow-wrap: anywhere;
+}
+
+#analysis-test pre {
+  white-space: pre-wrap;
+}
+
+.fixture-room {
+  --chat-bg: #151419;
+  --chat-surface: #211f28;
+  --chat-border: #36313e;
+  --chat-text: #f1edf6;
+  --chat-muted: #bdb5c8;
+  color-scheme: dark;
+  color: var(--chat-text);
+  background: var(--chat-bg);
+}
+
+#chat-surface,
+.fixture-diagnostics {
+  box-sizing: border-box;
+  width: min(740px, calc(100% - 32px));
+  margin: 16px auto;
+}
+
+#chat-surface {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  height: calc(100dvh - 64px);
+  min-height: 290px;
+  max-width: none;
+  padding: 0;
+  border: 1px solid var(--chat-border);
+  border-radius: 16px;
+  background: #19181f;
+}
+
+#chat-surface[hidden] {
+  display: none;
+}
+
+.chat-header,
+.chat-tools {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.chat-header {
+  justify-content: space-between;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--chat-border);
+}
+
+.chat-header h1 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.chat-tools {
+  flex: none;
+}
+
+.chat-dropdown {
+  position: relative;
+}
+
+.chat-dropdown summary {
+  padding: 6px 8px;
+  border-radius: 8px;
+  color: var(--chat-muted);
+  list-style: none;
+  cursor: pointer;
+}
+
+.chat-dropdown summary::-webkit-details-marker {
+  display: none;
+}
+
+.chat-dropdown[open] summary,
+.chat-dropdown summary:hover {
+  background: var(--chat-surface);
+}
+
+.chat-dropdown > :is(a, p) {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  top: 100%;
+  width: max-content;
+  max-width: 70vw;
+  margin: 5px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--chat-border);
+  border-radius: 8px;
+  color: var(--chat-text);
+  background: var(--chat-surface);
+}
+
+#chat-messages {
+  min-height: 0;
+  margin: 0;
+  padding: 24px clamp(12px, 4vw, 28px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+#chat-messages:empty::before {
+  display: block;
+  max-width: 25em;
+  margin: 32px auto 0;
+  color: var(--chat-muted);
+  text-align: center;
+  content: "등대에 불이 켜진 밤, 바닷가 마을의 이야기가 시작됩니다.";
+}
+
+#chat-messages li {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 92%;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--chat-border);
+  border-radius: 12px;
+  background: var(--chat-surface);
+}
+
+#chat-messages [data-role="user"] {
+  margin-left: auto;
+  border-color: #534467;
+  background: #30283b;
+}
+
+#chat-messages strong {
+  display: block;
+  margin-bottom: 3px;
+  color: #d4bff9;
+  font-size: 12px;
+}
+
+#chat-messages :is([data-state="streaming"], [data-state="cancelled"])::after {
+  display: block;
+  margin-top: 5px;
+  color: var(--chat-muted);
+  font-size: 12px;
+}
+
+#chat-messages [data-state="streaming"]::after {
+  content: "응답 생성 중";
+}
+
+#chat-messages [data-state="cancelled"]::after {
+  content: "응답 취소됨";
+}
+
+#chat-form {
+  display: flex;
+  gap: 8px;
+  margin: 0 14px 14px;
+  padding: 6px;
+  border: 1px solid var(--chat-border);
+  border-radius: 11px;
+  background: var(--chat-surface);
+}
+
+#chat-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--chat-text);
+  background: transparent;
+  font: inherit;
+}
+
+#chat-form button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 7px;
+  color: #20162e;
+  background: #c8aaf9;
+  font-weight: 650;
+}
+
+#chat-status {
+  margin: 0 14px;
+  color: var(--chat-muted);
+  font-size: 13px;
+}
+
+.fixture-room :is(input, summary, button, a, select):focus-visible {
+  outline: 2px solid #cfb4ff;
+  outline-offset: 2px;
+}
+
+.fixture-diagnostics {
+  color: var(--chat-muted);
+  font-size: 13px;
+  padding: 7px 12px;
+  border: 1px solid var(--chat-border);
+  border-radius: 10px;
+}
+
+.fixture-diagnostics summary {
+  cursor: pointer;
+}
+
+.fixture-diagnostics nav,
+.fixture-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.fixture-diagnostics button {
+  padding: 3px 8px;
+  border: 1px solid var(--chat-border);
+  border-radius: 6px;
+  color: var(--chat-text);
+  background: var(--chat-surface);
+}
+
+.fixture-diagnostics button:disabled {
+  color: var(--chat-muted);
+}
+
+@media (max-width: 430px) {
+  #chat-surface,
+  .fixture-diagnostics {
+    width: calc(100% - 16px);
+    margin: 8px auto;
+  }
+
+  .chat-header {
+    padding-inline: 10px;
+  }
+
+  .chat-tools {
+    gap: 2px;
+  }
+}

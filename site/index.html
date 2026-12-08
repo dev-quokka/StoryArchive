@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>달빛 등대 | Story Archive PoC</title>
+  <link rel="stylesheet" href="/site.css">
+  <script src="/site.js" defer></script>
+</head>
+<body>
+  <main id="story" data-content-id="story-lunar-lighthouse">
+    <h1>달빛 등대</h1>
+    <p>십 년 만에 불이 켜진 등대. 세 사람은 불빛이 향한 곳에서 사라진 항해 일지를 찾으려 한다.</p>
+    <h2>등장인물</h2>
+    <article data-character>
+      <h3 data-name>서윤</h3>
+      <p data-description>바다의 조류를 기록하는 지도 제작자. 등대 불빛의 주기가 바뀐 것을 처음 발견했다.</p>
+    </article>
+    <article data-character>
+      <h3 data-name>도현</h3>
+      <p data-description>밤마다 등대를 지키는 관리인. 사라진 항해 일지의 마지막 장을 기억한다.</p>
+    </article>
+    <article data-character>
+      <h3 data-name>미루</h3>
+      <p data-description>해안 마을의 우편 배달부. 배달 가방에 주인 없는 편지 한 통을 가지고 있다.</p>
+    </article>
+    <form id="start-chat" action="/room.html" method="get">
+      <input type="hidden" name="contentId">
+      <input type="hidden" name="roomId">
+      <button type="submit" disabled>대화 시작하기</button>
+      <p id="start-status" role="status"></p>
+    </form>
+  </main>
+</body>
+</html>

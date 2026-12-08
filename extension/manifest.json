@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "StoryArchive",
+  "version": "1.0.0",
+  "description": "대화방별 인물, 장소, 마지막 확인 위치와 타임라인을 관리합니다.",
+  "permissions": ["storage"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "background": { "service_worker": "analysis-worker.js" },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1:8000/index.html*",
+        "http://127.0.0.1:8000/room.html*",
+        "https://zeta-ai.io/*"
+      ],
+      "js": ["adapters.js", "archive-room.js", "room-session.js", "room-edits.js", "room-initial.js", "room-positions.js", "room-timeline.js", "room-archive.js", "archive-view.js", "timeline-view.js", "archive-editor.js", "direct-analysis-ui.js", "content.js"],
+      "css": ["archive.css"],
+      "run_at": "document_start"
+    }
+  ]
+}
