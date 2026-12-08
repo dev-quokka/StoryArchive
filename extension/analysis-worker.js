@@ -1,31 +1,61 @@
 importScripts("archive-room.js");
 
-const endpoint = "http://127.0.0.1:8000/api/story-analysis";
+const localEndpoint = "http://127.0.0.1:8000/api/story-analysis";
+const renderEndpoint = "https://storyarchive.onrender.com/api/story-analysis";
 
-async function analyzeDirect(input) {
-  let catalog;
+async function fetchAnalysis(endpoint, options, timeout, remote) {
+  let response;
   try {
-    const response = await fetch(endpoint, { signal: AbortSignal.timeout(5000) });
-    if (!response.ok) throw new Error();
-    catalog = await response.json();
-    if (!["mock", "openai"].includes(catalog.mode)) throw new Error();
-  } catch {
-    throw new Error("분석 서버에 연결할 수 없습니다. 서버를 실행한 뒤 다시 시도해 주세요.");
+    response = await fetch(endpoint, { ...options, redirect: "error", signal: AbortSignal.timeout(timeout) });
+  } catch (error) {
+    if (error.name === "TimeoutError") throw error;
+    throw new Error(remote ? "Render 분석 서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요."
+      : "로컬 분석 서버에 연결할 수 없습니다. 서버를 실행한 뒤 다시 시도해 주세요.");
   }
-  const response = await fetch(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-StoryArchive": "direct" },
-    body: JSON.stringify({ mode: catalog.mode, input }),
-    signal: AbortSignal.timeout(24000)
-  });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error || "분석 요청에 실패했습니다.");
+  if (remote && response.status === 401) {
+    throw new Error("평가용 접근 코드가 잘못되었거나 만료·폐기되었습니다. 분석 설정에서 코드를 확인해 주세요.");
+  }
+  if (remote && response.status === 429) {
+    throw new Error("분석 횟수 한도에 도달했거나 다른 분석이 진행 중입니다.");
+  }
+  const data = await response.json().catch(() => null);
+  if (!response.ok) throw new Error(data?.error || "분석 서버 요청에 실패했습니다.");
+  if (!data) throw new Error("분석 서버의 응답을 읽을 수 없습니다.");
   return data;
 }
 
+async function analyzeDirect(input) {
+  const { analysisServer } = await chrome.storage.local.get("analysisServer");
+  const remote = analysisServer === "render";
+  const endpoint = remote ? renderEndpoint : localEndpoint;
+  const headers = { "X-StoryArchive": "direct" };
+  if (remote) {
+    const { analysisAccessCode } = await chrome.storage.session.get("analysisAccessCode");
+    if (!/^[A-Za-z0-9_-]{32}$/.test(analysisAccessCode ?? "")) {
+      throw new Error("분석 설정에서 평가용 접근 코드를 저장해 주세요.");
+    }
+    headers.Authorization = "Bearer " + analysisAccessCode;
+  }
+  const catalog = await fetchAnalysis(endpoint, { headers }, 5000, remote);
+  if (remote && catalog.mode !== "mock") {
+    throw new Error("평가용 확장은 Render Mock 모드만 지원합니다.");
+  }
+  if (!["mock", "openai"].includes(catalog.mode)) throw new Error("분석 서버 모드를 확인할 수 없습니다.");
+  return fetchAnalysis(endpoint, {
+    method: "POST",
+    headers: { ...headers, "Content-Type": "application/json" },
+    body: JSON.stringify({ mode: catalog.mode, input })
+  }, 24000, remote);
+}
+
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
-  if (message?.type !== "story-archive:direct-analysis" || sender.id !== chrome.runtime.id ||
-      sender.frameId !== 0 || !sender.url || !StoryArchiveRoom.identify(sender.url)) return;
+  if (sender.id !== chrome.runtime.id || sender.frameId !== 0 ||
+      !sender.url || !StoryArchiveRoom.identify(sender.url)) return;
+  if (message?.type === "story-archive:analysis-options") {
+    void chrome.runtime.openOptionsPage().then(() => reply({ ok: true }), () => reply({ ok: false }));
+    return true;
+  }
+  if (message?.type !== "story-archive:direct-analysis") return;
   void analyzeDirect(message.input).then(
     (data) => reply({ data }),
     (error) => reply({ error: error.name === "TimeoutError" ? "분석 요청 시간이 초과되었습니다." : error.message })

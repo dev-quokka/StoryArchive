@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>StoryArchive 분석 설정</title>
+  <script defer src="analysis-options.js"></script>
+</head>
+<body>
+  <main>
+    <h1>StoryArchive 분석 설정</h1>
+    <form autocomplete="off">
+      <p><label>분석 서버
+        <select id="server">
+          <option value="local">로컬 서버</option>
+          <option value="render">Render 평가 서버 (Mock)</option>
+        </select>
+      </label></p>
+      <p><label>평가용 접근 코드
+        <input type="password" id="code" maxlength="32" autocomplete="off">
+      </label></p>
+      <p>코드는 이 브라우저 세션에 보관됩니다. 기존 코드를 유지하려면 입력란을 비워 두세요.</p>
+      <button type="submit" disabled>설정 저장</button>
+      <button type="button" id="clear" disabled>저장된 코드 삭제</button>
+    </form>
+    <p id="status" role="status"></p>
+  </main>
+</body>
+</html>

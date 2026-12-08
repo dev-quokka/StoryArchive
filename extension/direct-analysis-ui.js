@@ -11,14 +11,27 @@ const StoryDirectAnalysis = (() => {
     input.rows = 3;
     label.append(input);
     const notice = document.createElement("p");
-    notice.textContent = "입력 내용을 OpenAI로 전송하여 인물·장소·위치 정보를 도감에 반영합니다. 개인정보는 제외해 주세요.";
+    notice.textContent = "가상 스토리와 도감 정보를 선택한 분석 서버로 보냅니다. 실제 AI 모드에서는 OpenAI로 전송됩니다. 개인정보는 제외해 주세요.";
     const button = document.createElement("button");
     button.type = "button";
     button.id = "analyze-room";
     button.textContent = "도감 업데이트";
+    const settings = document.createElement("button");
+    settings.type = "button";
+    settings.textContent = "분석 설정";
     const status = document.createElement("p");
     status.setAttribute("role", "status");
-    details.append(summary, label, notice, button, status);
+    settings.addEventListener("click", async (event) => {
+      if (!event.isTrusted || !session.active()) return;
+      try {
+        const reply = await chrome.runtime.sendMessage({ type: "story-archive:analysis-options" });
+        if (reply?.ok) return;
+      } catch {
+        // The extension may have been reloaded while the panel was open.
+      }
+      if (session.active()) status.textContent = "확장 프로그램의 옵션 메뉴에서 분석 설정을 열어 주세요.";
+    }, { signal: session.signal });
+    details.append(summary, label, notice, button, settings, status);
     root.append(details);
     root.hidden = false;
 
