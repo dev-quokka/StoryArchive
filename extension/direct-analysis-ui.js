@@ -6,7 +6,7 @@ const StoryDirectAnalysis = (() => {
     const label = document.createElement("label");
     label.textContent = "분석할 스토리";
     const input = document.createElement("textarea");
-    input.placeholder = "분석할 가상 스토리를 붙여넣고 도감 업데이트를 눌러 주세요.";
+    input.placeholder = "분석할 가상 스토리를 붙여넣어 주세요.";
     input.maxLength = 2000;
     input.rows = 3;
     label.append(input);
@@ -17,7 +17,8 @@ const StoryDirectAnalysis = (() => {
     const consent = document.createElement("input");
     consent.type = "checkbox";
     const consentLabel = document.createElement("label");
-    consentLabel.append(consent, " 실제 AI 모드에서 가상 스토리와 도감 정보를 OpenAI로 전송하는 데 동의합니다.");
+    consentLabel.className = "story-analysis-consent";
+    consentLabel.append(consent, "OpenAI 데이터 전송에 동의합니다.");
     consent.addEventListener("click", (event) => {
       if (event.isTrusted && session.active()) allowOpenAI = consent.checked;
     }, { signal: session.signal });
@@ -40,12 +41,18 @@ const StoryDirectAnalysis = (() => {
       }
       if (session.active()) status.textContent = "확장 프로그램의 옵션 메뉴에서 분석 설정을 열어 주세요.";
     }, { signal: session.signal });
-    details.append(summary, label, notice);
+    const fields = document.createElement("div");
+    fields.className = "story-analysis-fields";
+    fields.append(label, notice);
     if (canConsent) {
-      notice.textContent = "Render 실제 AI 모드에서는 직접 입력한 가상 스토리와 이 방 도감의 인물·장소 이름 및 위치 정보가 OpenAI로 전송됩니다. 입력과 도감에는 개인정보를 제외해 주세요.";
-      details.append(consentLabel);
+      notice.textContent = "입력한 가상 스토리와 도감의 인물·장소·위치 정보가 OpenAI로 전송됩니다. 개인정보를 제외해 주세요.";
+      fields.append(consentLabel);
     }
-    details.append(button, settings, status);
+    const actions = document.createElement("div");
+    actions.className = "story-analysis-actions";
+    actions.append(button, settings);
+    fields.append(actions, status);
+    details.append(summary, fields);
     root.append(details);
     root.hidden = false;
 
@@ -67,6 +74,7 @@ const StoryDirectAnalysis = (() => {
       busy = button.disabled = input.readOnly = true;
       consent.disabled = true;
       status.textContent = "분석 중";
+      delete status.dataset.kind;
       try {
         const outcome = await StoryRoomArchive.runDirect({
           ...submission, roomId: session.storageRoomId, contentId: session.contentId,
@@ -91,8 +99,12 @@ const StoryDirectAnalysis = (() => {
         submission = undefined;
         const mode = outcome.mode === "mock" ? "모의 분석" : "AI 분석";
         status.textContent = mode + " 완료 · 신규 인물 " + outcome.characters + " · 신규 장소 " + outcome.locations;
+        status.dataset.kind = "success";
       } catch (error) {
-        if (session.active()) status.textContent = "분석 실패 · " + error.message;
+        if (session.active()) {
+          status.textContent = "분석 실패 · " + error.message;
+          status.dataset.kind = "error";
+        }
       } finally {
         busy = button.disabled = input.readOnly = false;
         consent.disabled = false;
