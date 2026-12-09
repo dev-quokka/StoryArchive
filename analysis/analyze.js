@@ -92,34 +92,50 @@ async function analyze(fixture, settings, fetcher = fetch, timeoutMs = 20000) {
   }
   if (!settings.model) throw new Error("서버의 OPENAI_MODEL 설정이 필요합니다.");
 
-  const response = await fetcher("https://api.openai.com/v1/responses", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${settings.key}`, "Content-Type": "application/json" },
-    signal: AbortSignal.timeout(timeoutMs),
-    body: JSON.stringify({
-      model: settings.model,
-      instructions: fixture.trackPositions ? roomInstructions : instructions,
-      input: JSON.stringify(fixture.input),
-      store: false,
-      max_output_tokens: 2000,
-      text: { format: { type: "json_schema", name: "story_analysis", strict: true, schema: fixture.trackPositions ? roomSchema : schema } }
-    })
-  });
-  if (!response.ok) throw new Error(`분석 API 요청 실패 (HTTP ${response.status}).`);
-  const payload = await response.json();
-  if (payload?.status !== "completed" || !Array.isArray(payload.output)) {
-    throw new Error("분석 API 응답이 완료되지 않았습니다.");
+  let stage = "openai_request";
+  let upstreamStatus;
+  try {
+    const response = await fetcher("https://api.openai.com/v1/responses", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${settings.key}`, "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(timeoutMs),
+      body: JSON.stringify({
+        model: settings.model,
+        instructions: fixture.trackPositions ? roomInstructions : instructions,
+        input: JSON.stringify(fixture.input),
+        store: false,
+        max_output_tokens: 2000,
+        text: { format: { type: "json_schema", name: "story_analysis", strict: true, schema: fixture.trackPositions ? roomSchema : schema } }
+      })
+    });
+    upstreamStatus = response.status;
+    stage = "openai_http";
+    if (!response.ok) throw new Error(`분석 API 요청 실패 (HTTP ${response.status}).`);
+    stage = "response_body";
+    const payload = await response.json();
+    stage = "response_shape";
+    if (payload?.status !== "completed" || !Array.isArray(payload.output)) {
+      throw new Error("분석 API 응답이 완료되지 않았습니다.");
+    }
+    const parts = payload.output.filter((item) => item.type === "message").flatMap((item) => item.content ?? []);
+    stage = "model_refusal";
+    if (parts.some((item) => item.type === "refusal")) throw new Error("모델이 분석 결과 제공을 거절했습니다.");
+    stage = "model_json";
+    const text = parts.filter((item) => item.type === "output_text").map((item) => item.text).join("");
+    const parsed = JSON.parse(text);
+    stage = "result_validation";
+    return {
+      result: validateResult(parsed, fixture.input, fixture.trackPositions),
+      usage: payload.usage ? {
+        inputTokens: payload.usage.input_tokens ?? null,
+        outputTokens: payload.usage.output_tokens ?? null
+      } : null
+    };
+  } catch (error) {
+    error.analysisStage = stage;
+    error.upstreamStatus = upstreamStatus;
+    throw error;
   }
-  const parts = payload.output.filter((item) => item.type === "message").flatMap((item) => item.content ?? []);
-  if (parts.some((item) => item.type === "refusal")) throw new Error("모델이 분석 결과 제공을 거절했습니다.");
-  const text = parts.filter((item) => item.type === "output_text").map((item) => item.text).join("");
-  return {
-    result: validateResult(JSON.parse(text), fixture.input, fixture.trackPositions),
-    usage: payload.usage ? {
-      inputTokens: payload.usage.input_tokens ?? null,
-      outputTokens: payload.usage.output_tokens ?? null
-    } : null
-  };
 }
 
 module.exports = { analyze, config, validateResult };

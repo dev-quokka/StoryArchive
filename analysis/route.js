@@ -1,3 +1,4 @@
+const { randomUUID } = require("node:crypto");
 const { fixtures } = require("./fixtures");
 const { analyze, config } = require("./analyze");
 const { roomFixture } = require("./room-input");
@@ -73,11 +74,17 @@ async function analysisRoute(request, response, { deployment, analyzeInput = ana
     const output = await analyzeInput(fixture, settings);
     return send(response, 200, { ...metadata(), ...output });
   } catch (error) {
-    if (error.name === "TimeoutError" || error.name === "AbortError") {
-      return send(response, 504, { ...metadata(), error: "분석 요청 시간이 초과되었습니다." });
+    const timeout = error.name === "TimeoutError" || error.name === "AbortError";
+    const status = timeout ? 504 : 502;
+    const details = metadata();
+    if (deployment) {
+      const requestId = randomUUID();
+      response.setHeader("X-Request-Id", requestId);
+      console.warn(JSON.stringify({ event: "analysis_failed", requestId, stage: error.analysisStage ?? "analysis",
+        status, upstreamStatus: error.upstreamStatus ?? null, elapsedMs: details.elapsedMs }));
     }
-    // Provider errors may include response text. Keep those details server-side and out of logs.
-    return send(response, 502, { ...metadata(), error: "분석 서비스 요청 또는 응답 검증에 실패했습니다." });
+    return send(response, status, { ...details, error: timeout
+      ? "분석 요청 시간이 초과되었습니다." : "분석 서비스 요청 또는 응답 검증에 실패했습니다." });
   } finally {
     reservation?.();
   }
