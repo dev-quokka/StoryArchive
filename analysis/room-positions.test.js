@@ -194,7 +194,14 @@ test("Stubbed room Responses request uses one expanded schema and rejects invali
   const respond = (event) => async (url, options) => {
     calls++;
     const body = JSON.parse(options.body);
-    assert(body.text.format.schema.properties.locationUpdates.items.properties.messageIndex);
+    const fields = body.text.format.schema.properties;
+    assert.deepEqual(fields.newCharacters.items.properties.messageIndex.enum, [0]);
+    const [arrival, other] = fields.locationUpdates.items.anyOf;
+    assert.deepEqual(arrival.properties.messageIndex.enum, [0]);
+    assert.deepEqual(arrival.properties.status.enum, ["UPDATED"]);
+    assert.equal(arrival.properties.locationName.type, "string");
+    assert.deepEqual(other.properties.status.enum, ["UNKNOWN", "UNCHANGED"]);
+    assert.equal(other.properties.locationName.type, "null");
     assert.match(body.instructions, /UNKNOWN/);
     return { ok: true, json: async () => ({ status: "completed", output: [{
       type: "message", content: [{ type: "output_text", text: JSON.stringify({ ...empty, locationUpdates: [event] }) }]

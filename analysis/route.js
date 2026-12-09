@@ -81,7 +81,7 @@ async function analysisRoute(request, response, { deployment, analyzeInput = ana
       const requestId = randomUUID();
       response.setHeader("X-Request-Id", requestId);
       console.warn(JSON.stringify({ event: "analysis_failed", requestId, stage: error.analysisStage ?? "analysis",
-        status, upstreamStatus: error.upstreamStatus ?? null, elapsedMs: details.elapsedMs }));
+        validation: error.validation, status, upstreamStatus: error.upstreamStatus ?? null, elapsedMs: details.elapsedMs }));
     }
     return send(response, status, { ...details, error: timeout
       ? "분석 요청 시간이 초과되었습니다." : "분석 서비스 요청 또는 응답 검증에 실패했습니다." });
