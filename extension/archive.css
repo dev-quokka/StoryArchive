@@ -120,6 +120,13 @@ button.story-archive-toggle:focus-visible {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
+  container-type: inline-size;
+}
+
+#story-archive-panel .story-archive-tabs button {
+  white-space: nowrap;
+  font-size: clamp(9px, calc(5cqi - 1.8px), 14px);
+  padding-inline: clamp(1px, calc(3cqi - 5px), 5px);
 }
 
 #story-archive-panel [aria-pressed="true"] {
