@@ -51,6 +51,18 @@
 - 분석 실패 시 서버 상태를 확인한 후 다시 시도해 주세요.
 - 오류가 지속되면 rlaehdcks1010@gmail.com으로 문의해 주세요.
 
----
+<br>
 
 프로젝트의 상세 내용과 개발 과정은 별도로 제출한 결과물 설명서에 정리되어 있습니다.
+
+<br>
+
+## 6. 시연 영상
+
+> 썸네일을 클릭하면 유튜브 시연 영상으로 이동합니다.
+
+<a href="https://youtu.be/Bpi0QF9sDJQ">
+  <img src="https://img.youtube.com/vi/Bpi0QF9sDJQ/hqdefault.jpg"
+       alt="StoryArchive 기능 시연"
+       width="400">
+</a>
