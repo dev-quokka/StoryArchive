@@ -39,7 +39,7 @@
 제타 스토리챗에서 실행하기 어려운 경우, 확장 프로그램 설치 후 아래 페이지에서도 평가할 수 있습니다.
 
 - [Chrome 확장 보조 평가 화면](https://storyarchive.onrender.com/extension-demo)
-- [서버 상태 확인](https://storyarchive.onrender.com/healthz)
+- [서버 연결 상태 확인](https://storyarchive.onrender.com/healthz)
 
 <br>
 
