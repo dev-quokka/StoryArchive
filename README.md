@@ -62,7 +62,7 @@
 > 썸네일을 클릭하면 유튜브 시연 영상으로 이동합니다.
 
 <a href="https://youtu.be/Bpi0QF9sDJQ">
-  <img src="https://img.youtube.com/vi/Bpi0QF9sDJQ/hqdefault.jpg"
+  <img src="https://img.youtube.com/vi/Bpi0QF9sDJQ/maxresdefault.jpg"
        alt="StoryArchive 기능 시연"
        width="400">
 </a>
